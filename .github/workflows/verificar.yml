@@ -1,0 +1,30 @@
+name: Verificar ejercicios (SDK de MCP v2.4.0)
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compilar
+        run: dotnet build -c Release
+      - name: Tests esperados PASS deben pasar
+        run: dotnet test -c Release --no-build --filter "expected=pass" --logger "trx;LogFileName=pass.trx"
+      - name: Tests esperados FAIL deben fallar (todos)
+        run: |
+          if dotnet test -c Release --no-build --filter "expected=fail" --logger "trx;LogFileName=fail.trx"; then
+            echo "ERROR: los distractores/starters pasaron y no deberian"; exit 1
+          fi
+          echo "OK: los tests esperados FAIL fallaron"
+      - name: Subir salidas reales y resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados
+          path: |
+            **/outputs/ex02-actual.txt
+            **/TestResults/*.trx
