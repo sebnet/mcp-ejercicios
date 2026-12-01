@@ -1,7 +1,7 @@
 using System.IO.Pipelines;
 using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-
 namespace Ejercicios;
 
 /// Servidor + cliente MCP conectados por pipes en memoria (patron de samples/InMemoryTransport/Program.cs, L6-19).
